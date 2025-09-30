@@ -1,0 +1,1092 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Статистика - Тысяча</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.4.3/echarts.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #1a2e2e 0%, #2d1b2e 100%);
+            color: #f5f5dc;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Навигация */
+        .navbar {
+            background: rgba(45, 27, 46, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 1rem 2rem;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            border-bottom: 2px solid #d4af37;
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            font-weight: 700;
+            color: #d4af37;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            cursor: pointer;
+        }
+
+        .nav-menu {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+        }
+
+        .nav-item {
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: 1px solid transparent;
+        }
+
+        .nav-item:hover {
+            background: rgba(212, 175, 55, 0.2);
+            border-color: #d4af37;
+            transform: translateY(-2px);
+        }
+
+        .nav-item.active {
+            background: #d4af37;
+            color: #1a2e2e;
+            font-weight: 600;
+        }
+
+        /* Основной контент */
+        .main-content {
+            margin-top: 80px;
+            padding: 2rem;
+            max-width: 1400px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .page-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .page-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 3rem;
+            font-weight: 700;
+            color: #d4af37;
+            margin-bottom: 1rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .page-subtitle {
+            font-size: 1.2rem;
+            color: #f5f5dc;
+            opacity: 0.8;
+        }
+
+        /* Секции статистики */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .stats-card {
+            background: linear-gradient(145deg, rgba(245, 245, 220, 0.1), rgba(245, 245, 220, 0.05));
+            border-radius: 20px;
+            padding: 2rem;
+            border: 2px solid rgba(212, 175, 55, 0.3);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stats-card:hover {
+            transform: translateY(-5px);
+            border-color: #d4af37;
+            box-shadow: 0 15px 35px rgba(212, 175, 55, 0.3);
+        }
+
+        .stats-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #d4af37, #ffd700, #d4af37);
+        }
+
+        .card-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #d4af37;
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+        }
+
+        .stat-item:last-child {
+            border-bottom: none;
+        }
+
+        .stat-label {
+            font-weight: 500;
+            color: #f5f5dc;
+        }
+
+        .stat-value {
+            font-weight: 700;
+            color: #d4af37;
+            font-size: 1.1rem;
+        }
+
+        /* Таблица рекордов */
+        .leaderboard {
+            background: linear-gradient(145deg, rgba(245, 245, 220, 0.1), rgba(245, 245, 220, 0.05));
+            border-radius: 20px;
+            padding: 2rem;
+            border: 2px solid rgba(212, 175, 55, 0.3);
+            margin-bottom: 3rem;
+        }
+
+        .leaderboard-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            font-weight: 600;
+            color: #d4af37;
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .leaderboard-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .leaderboard-table th,
+        .leaderboard-table td {
+            padding: 1rem;
+            text-align: center;
+            border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+        }
+
+        .leaderboard-table th {
+            background: rgba(212, 175, 55, 0.1);
+            color: #d4af37;
+            font-weight: 600;
+            font-family: 'Playfair Display', serif;
+        }
+
+        .leaderboard-table td {
+            color: #f5f5dc;
+        }
+
+        .leaderboard-table tr:hover {
+            background: rgba(212, 175, 55, 0.1);
+        }
+
+        .rank-badge {
+            display: inline-block;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            line-height: 30px;
+            font-weight: 700;
+            color: #1a2e2e;
+        }
+
+        .rank-1 { background: #ffd700; }
+        .rank-2 { background: #c0c0c0; }
+        .rank-3 { background: #cd7f32; }
+        .rank-other { background: rgba(212, 175, 55, 0.3); color: #f5f5dc; }
+
+        /* Графики */
+        .charts-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .chart-card {
+            background: linear-gradient(145deg, rgba(245, 245, 220, 0.1), rgba(245, 245, 220, 0.05));
+            border-radius: 20px;
+            padding: 2rem;
+            border: 2px solid rgba(212, 175, 55, 0.3);
+        }
+
+        .chart-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #d4af37;
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .chart-container {
+            width: 100%;
+            height: 400px;
+        }
+
+        /* Фильтры */
+        .filters {
+            background: linear-gradient(145deg, rgba(245, 245, 220, 0.1), rgba(245, 245, 220, 0.05));
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            border: 2px solid rgba(212, 175, 55, 0.3);
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .filter-label {
+            font-weight: 600;
+            color: #d4af37;
+            font-size: 0.9rem;
+        }
+
+        .filter-select {
+            padding: 0.5rem 1rem;
+            border: 2px solid rgba(212, 175, 55, 0.3);
+            border-radius: 8px;
+            background: rgba(245, 245, 220, 0.1);
+            color: #f5f5dc;
+            font-family: 'Inter', sans-serif;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .filter-select:focus {
+            outline: none;
+            border-color: #d4af37;
+        }
+
+        .filter-select option {
+            background: #2d1b2e;
+            color: #f5f5dc;
+        }
+
+        /* Экспорт */
+        .export-section {
+            background: linear-gradient(145deg, rgba(245, 245, 220, 0.1), rgba(245, 245, 220, 0.05));
+            border-radius: 20px;
+            padding: 2rem;
+            border: 2px solid rgba(212, 175, 55, 0.3);
+            text-align: center;
+        }
+
+        .export-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: #d4af37;
+            margin-bottom: 1rem;
+        }
+
+        .export-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .export-btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(145deg, #d4af37, #b8941f);
+            color: #1a2e2e;
+        }
+
+        .export-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(212, 175, 55, 0.4);
+        }
+
+        /* Адаптивность */
+        @media (max-width: 768px) {
+            .nav-menu {
+                gap: 1rem;
+            }
+            
+            .nav-item {
+                padding: 0.3rem 0.7rem;
+                font-size: 0.9rem;
+            }
+            
+            .page-title {
+                font-size: 2rem;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .charts-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .chart-container {
+                height: 300px;
+            }
+            
+            .filters {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .leaderboard-table {
+                font-size: 0.9rem;
+            }
+            
+            .leaderboard-table th,
+            .leaderboard-table td {
+                padding: 0.5rem;
+            }
+        }
+
+        /* Анимации */
+        .fade-in {
+            opacity: 0;
+            transform: translateY(30px);
+            animation: fadeInUp 0.6s ease forwards;
+        }
+
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Навигация -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo" onclick="window.location.href='index.html'">♠ Тысяча ♦</div>
+            <ul class="nav-menu">
+                <li class="nav-item" data-page="game">Игра</li>
+                <li class="nav-item active" data-page="statistics">Статистика</li>
+                <li class="nav-item" data-page="rules">Правила</li>
+                <li class="nav-item" data-page="export">Экспорт</li>
+                <li class="nav-item" onclick="newGame()">Новая игра</li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Основной контент -->
+    <main class="main-content">
+        <div class="page-header fade-in">
+            <h1 class="page-title">Статистика игр</h1>
+            <p class="page-subtitle">Анализ результатов и достижений игроков</p>
+        </div>
+
+        <!-- Фильтры -->
+        <div class="filters fade-in">
+            <div class="filter-group">
+                <label class="filter-label">Период</label>
+                <select class="filter-select" id="periodFilter">
+                    <option value="all">Все время</option>
+                    <option value="week">Неделя</option>
+                    <option value="month">Месяц</option>
+                    <option value="year">Год</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label class="filter-label">Режим игры</label>
+                <select class="filter-select" id="modeFilter">
+                    <option value="all">Все режимы</option>
+                    <option value="easy">Простой</option>
+                    <option value="medium">Средний</option>
+                    <option value="hard">Сложный</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label class="filter-label">Игрок</label>
+                <select class="filter-select" id="playerFilter">
+                    <option value="all">Все игроки</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Общая статистика -->
+        <div class="stats-grid fade-in">
+            <div class="stats-card">
+                <h3 class="card-title">Общие показатели</h3>
+                <div class="stat-item">
+                    <span class="stat-label">Всего игр</span>
+                    <span class="stat-value" id="totalGames">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Активных игроков</span>
+                    <span class="stat-value" id="activePlayers">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Средний счет</span>
+                    <span class="stat-value" id="averageScore">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Всего марьяжей</span>
+                    <span class="stat-value" id="totalMarriages">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Рекорд игры</span>
+                    <span class="stat-value" id="highestScore">0</span>
+                </div>
+            </div>
+
+            <div class="stats-card">
+                <h3 class="card-title">Режимы игры</h3>
+                <div class="stat-item">
+                    <span class="stat-label">Простой</span>
+                    <span class="stat-value" id="easyGames">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Средний</span>
+                    <span class="stat-value" id="mediumGames">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Сложный</span>
+                    <span class="stat-value" id="hardGames">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Любимый режим</span>
+                    <span class="stat-value" id="favoriteMode">-</span>
+                </div>
+            </div>
+
+            <div class="stats-card">
+                <h3 class="card-title">Достижения</h3>
+                <div class="stat-item">
+                    <span class="stat-label">🥇 Побед</span>
+                    <span class="stat-value" id="totalWins">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">💍 Марьяжей</span>
+                    <span class="stat-value" id="playerMarriages">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">🎯 Точных ходов</span>
+                    <span class="stat-value" id="accurateMoves">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">🔥 Серия побед</span>
+                    <span class="stat-value" id="winStreak">0</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Таблица рекордов -->
+        <div class="leaderboard fade-in">
+            <h2 class="leaderboard-title">🏆 Таблица рекордов</h2>
+            <table class="leaderboard-table">
+                <thead>
+                    <tr>
+                        <th>Место</th>
+                        <th>Игрок</th>
+                        <th>Игр</th>
+                        <th>Побед</th>
+                        <th>% Побед</th>
+                        <th>Лучший счет</th>
+                        <th>Марьяжи</th>
+                        <th>Средний счет</th>
+                    </tr>
+                </thead>
+                <tbody id="leaderboardBody">
+                    <!-- Данные будут добавлены динамически -->
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Графики -->
+        <div class="charts-container fade-in">
+            <div class="chart-card">
+                <h3 class="chart-title">Динамика счета</h3>
+                <div class="chart-container" id="scoreChart"></div>
+            </div>
+            <div class="chart-card">
+                <h3 class="chart-title">Распределение побед</h3>
+                <div class="chart-container" id="winsChart"></div>
+            </div>
+        </div>
+
+        <div class="charts-container fade-in">
+            <div class="chart-card">
+                <h3 class="chart-title">Статистика по мастям</h3>
+                <div class="chart-container" id="suitsChart"></div>
+            </div>
+            <div class="chart-card">
+                <h3 class="chart-title">Прогресс игроков</h3>
+                <div class="chart-container" id="progressChart"></div>
+            </div>
+        </div>
+
+        <!-- Экспорт -->
+        <div class="export-section fade-in">
+            <h3 class="export-title">📊 Экспорт данных</h3>
+            <p style="margin-bottom: 1.5rem; color: #f5f5dc; opacity: 0.8;">
+                Сохраните статистику в различных форматах для анализа
+            </p>
+            <div class="export-buttons">
+                <button class="export-btn" onclick="exportToJSON()">JSON</button>
+                <button class="export-btn" onclick="exportToCSV()">CSV</button>
+                <button class="export-btn" onclick="exportToPDF()">PDF</button>
+                <button class="export-btn" onclick="shareStatistics()">Поделиться</button>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Глобальные переменные
+        let statisticsData = {};
+        let charts = {};
+
+        // Инициализация страницы
+        document.addEventListener('DOMContentLoaded', function() {
+            loadStatistics();
+            initializeCharts();
+            setupEventListeners();
+            animateElements();
+        });
+
+        // Загрузка статистики
+        function loadStatistics() {
+            // Загрузка данных из localStorage
+            const savedGames = JSON.parse(localStorage.getItem('thousandGames') || '[]');
+            const currentPlayers = JSON.parse(localStorage.getItem('currentPlayers') || '[]');
+            
+            // Генерация тестовых данных, если нет сохраненных игр
+            if (savedGames.length === 0) {
+                generateTestData();
+            }
+            
+            // Обработка данных
+            processGameData(savedGames);
+            
+            // Обновление отображения
+            updateStatisticsDisplay();
+            updateLeaderboard();
+            populateFilters();
+        }
+
+        // Генерация тестовых данных
+        function generateTestData() {
+            const testPlayers = ['Анна', 'Олег', 'Иван', 'Мария'];
+            const testGames = [];
+            
+            for (let i = 0; i < 15; i++) {
+                const game = {
+                    id: `game_${i}`,
+                    date: new Date(Date.now() - Math.random() * 30 * 24 * 60 * 60 * 1000).toISOString(),
+                    players: testPlayers.slice(0, Math.floor(Math.random() * 2) + 2),
+                    gameMode: ['easy', 'medium', 'hard'][Math.floor(Math.random() * 3)],
+                    winner: testPlayers[Math.floor(Math.random() * testPlayers.length)],
+                    finalScores: {},
+                    marriages: {},
+                    rounds: Math.floor(Math.random() * 10) + 5
+                };
+                
+                // Генерация очков
+                game.players.forEach(player => {
+                    game.finalScores[player] = Math.floor(Math.random() * 400) + 100;
+                    game.marriages[player] = Math.floor(Math.random() * 5);
+                });
+                
+                testGames.push(game);
+            }
+            
+            localStorage.setItem('thousandGames', JSON.stringify(testGames));
+        }
+
+        // Обработка данных игр
+        function processGameData(games) {
+            const stats = {
+                totalGames: games.length,
+                totalPlayers: new Set(),
+                gameModes: { easy: 0, medium: 0, hard: 0 },
+                playerStats: {},
+                totalMarriages: 0,
+                highestScore: 0,
+                totalWins: 0
+            };
+
+            games.forEach(game => {
+                // Счет игроков
+                game.players.forEach(player => {
+                    stats.totalPlayers.add(player);
+                    
+                    if (!stats.playerStats[player]) {
+                        stats.playerStats[player] = {
+                            games: 0,
+                            wins: 0,
+                            totalScore: 0,
+                            marriages: 0,
+                            bestScore: 0,
+                            winStreak: 0,
+                            currentStreak: 0
+                        };
+                    }
+                    
+                    stats.playerStats[player].games++;
+                    stats.playerStats[player].totalScore += game.finalScores[player] || 0;
+                    stats.playerStats[player].marriages += game.marriages[player] || 0;
+                    
+                    if ((game.finalScores[player] || 0) > stats.playerStats[player].bestScore) {
+                        stats.playerStats[player].bestScore = game.finalScores[player];
+                    }
+                    
+                    if (game.winner === player) {
+                        stats.playerStats[player].wins++;
+                        stats.playerStats[player].currentStreak++;
+                    } else {
+                        stats.playerStats[player].currentStreak = 0;
+                    }
+                    
+                    if (stats.playerStats[player].currentStreak > stats.playerStats[player].winStreak) {
+                        stats.playerStats[player].winStreak = stats.playerStats[player].currentStreak;
+                    }
+                    
+                    // Обновление общей статистики
+                    stats.totalMarriages += game.marriages[player] || 0;
+                    if ((game.finalScores[player] || 0) > stats.highestScore) {
+                        stats.highestScore = game.finalScores[player];
+                    }
+                });
+                
+                // Статистика по режимам
+                stats.gameModes[game.gameMode]++;
+                stats.totalWins++;
+            });
+
+            statisticsData = stats;
+        }
+
+        // Обновление отображения статистики
+        function updateStatisticsDisplay() {
+            document.getElementById('totalGames').textContent = statisticsData.totalGames;
+            document.getElementById('activePlayers').textContent = statisticsData.totalPlayers.size;
+            document.getElementById('totalMarriages').textContent = statisticsData.totalMarriages;
+            document.getElementById('highestScore').textContent = statisticsData.highestScore;
+            document.getElementById('totalWins').textContent = statisticsData.totalWins;
+
+            // Режимы игры
+            document.getElementById('easyGames').textContent = statisticsData.gameModes.easy;
+            document.getElementById('mediumGames').textContent = statisticsData.gameModes.medium;
+            document.getElementById('hardGames').textContent = statisticsData.gameModes.hard;
+
+            const favoriteMode = Object.keys(statisticsData.gameModes).reduce((a, b) => 
+                statisticsData.gameModes[a] > statisticsData.gameModes[b] ? a : b
+            );
+            const modeNames = { easy: 'Простой', medium: 'Средний', hard: 'Сложный' };
+            document.getElementById('favoriteMode').textContent = modeNames[favoriteMode];
+
+            // Средний счет
+            const totalScore = Object.values(statisticsData.playerStats).reduce((sum, player) => 
+                sum + (player.totalScore / player.games), 0
+            );
+            const avgScore = totalScore / Object.keys(statisticsData.playerStats).length;
+            document.getElementById('averageScore').textContent = Math.round(avgScore);
+
+            // Достижения (примерные значения)
+            document.getElementById('playerMarriages').textContent = statisticsData.totalMarriages;
+            document.getElementById('accurateMoves').textContent = Math.floor(statisticsData.totalGames * 2.5);
+            
+            const maxStreak = Math.max(...Object.values(statisticsData.playerStats).map(p => p.winStreak));
+            document.getElementById('winStreak').textContent = maxStreak;
+        }
+
+        // Обновление таблицы рекордов
+        function updateLeaderboard() {
+            const tbody = document.getElementById('leaderboardBody');
+            tbody.innerHTML = '';
+
+            // Сортировка игроков по проценту побед
+            const sortedPlayers = Object.entries(statisticsData.playerStats)
+                .map(([name, stats]) => ({
+                    name,
+                    ...stats,
+                    winPercentage: Math.round((stats.wins / stats.games) * 100)
+                }))
+                .sort((a, b) => b.winPercentage - a.winPercentage);
+
+            sortedPlayers.forEach((player, index) => {
+                const row = document.createElement('tr');
+                const rank = index + 1;
+                const rankClass = rank <= 3 ? `rank-${rank}` : 'rank-other';
+                
+                row.innerHTML = `
+                    <td><span class="rank-badge ${rankClass}">${rank}</span></td>
+                    <td style="font-weight: 600;">${player.name}</td>
+                    <td>${player.games}</td>
+                    <td>${player.wins}</td>
+                    <td>${player.winPercentage}%</td>
+                    <td>${player.bestScore}</td>
+                    <td>${player.marriages}</td>
+                    <td>${Math.round(player.totalScore / player.games)}</td>
+                `;
+                
+                tbody.appendChild(row);
+            });
+        }
+
+        // Инициализация графиков
+        function initializeCharts() {
+            // График динамики счета
+            charts.scoreChart = echarts.init(document.getElementById('scoreChart'));
+            
+            // График распределения побед
+            charts.winsChart = echarts.init(document.getElementById('winsChart'));
+            
+            // График по мастям
+            charts.suitsChart = echarts.init(document.getElementById('suitsChart'));
+            
+            // График прогресса
+            charts.progressChart = echarts.init(document.getElementById('progressChart'));
+
+            updateCharts();
+        }
+
+        // Обновление графиков
+        function updateCharts() {
+            // Данные для графиков (примерные)
+            const players = Object.keys(statisticsData.playerStats);
+            const scores = players.map(player => statisticsData.playerStats[player].bestScore);
+            const wins = players.map(player => statisticsData.playerStats[player].wins);
+            const marriages = players.map(player => statisticsData.playerStats[player].marriages);
+
+            // График динамики счета
+            const scoreOption = {
+                backgroundColor: 'transparent',
+                textStyle: { color: '#f5f5dc' },
+                tooltip: {
+                    trigger: 'axis',
+                    backgroundColor: 'rgba(45, 27, 46, 0.9)',
+                    borderColor: '#d4af37',
+                    textStyle: { color: '#f5f5dc' }
+                },
+                legend: {
+                    data: ['Лучший счет'],
+                    textStyle: { color: '#f5f5dc' }
+                },
+                xAxis: {
+                    type: 'category',
+                    data: players,
+                    axisLine: { lineStyle: { color: '#d4af37' } },
+                    axisLabel: { color: '#f5f5dc' }
+                },
+                yAxis: {
+                    type: 'value',
+                    axisLine: { lineStyle: { color: '#d4af37' } },
+                    axisLabel: { color: '#f5f5dc' },
+                    splitLine: { lineStyle: { color: 'rgba(212, 175, 55, 0.2)' } }
+                },
+                series: [{
+                    name: 'Лучший счет',
+                    type: 'bar',
+                    data: scores,
+                    itemStyle: {
+                        color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                            { offset: 0, color: '#d4af37' },
+                            { offset: 1, color: '#b8941f' }
+                        ])
+                    }
+                }]
+            };
+
+            // График распределения побед
+            const winsOption = {
+                backgroundColor: 'transparent',
+                textStyle: { color: '#f5f5dc' },
+                tooltip: {
+                    trigger: 'item',
+                    backgroundColor: 'rgba(45, 27, 46, 0.9)',
+                    borderColor: '#d4af37',
+                    textStyle: { color: '#f5f5dc' }
+                },
+                legend: {
+                    orient: 'vertical',
+                    left: 'left',
+                    textStyle: { color: '#f5f5dc' }
+                },
+                series: [{
+                    name: 'Победы',
+                    type: 'pie',
+                    radius: '50%',
+                    data: players.map((player, index) => ({
+                        value: wins[index],
+                        name: player,
+                        itemStyle: {
+                            color: ['#d4af37', '#dc143c', '#4169e1', '#32cd32'][index % 4]
+                        }
+                    }))
+                }]
+            };
+
+            // График по мастям
+            const suitsData = [
+                { name: 'Червы', value: Math.floor(Math.random() * 50) + 20 },
+                { name: 'Бубны', value: Math.floor(Math.random() * 40) + 15 },
+                { name: 'Трефы', value: Math.floor(Math.random() * 35) + 10 },
+                { name: 'Пики', value: Math.floor(Math.random() * 30) + 8 }
+            ];
+
+            const suitsOption = {
+                backgroundColor: 'transparent',
+                textStyle: { color: '#f5f5dc' },
+                tooltip: {
+                    trigger: 'item',
+                    backgroundColor: 'rgba(45, 27, 46, 0.9)',
+                    borderColor: '#d4af37',
+                    textStyle: { color: '#f5f5dc' }
+                },
+                series: [{
+                    name: 'Марьяжи',
+                    type: 'pie',
+                    radius: ['40%', '70%'],
+                    data: suitsData.map((item, index) => ({
+                        ...item,
+                        itemStyle: {
+                            color: ['#dc143c', '#dc143c', '#1c1c1c', '#1c1c1c'][index]
+                        }
+                    }))
+                }]
+            };
+
+            // График прогресса
+            const progressOption = {
+                backgroundColor: 'transparent',
+                textStyle: { color: '#f5f5dc' },
+                tooltip: {
+                    trigger: 'axis',
+                    backgroundColor: 'rgba(45, 27, 46, 0.9)',
+                    borderColor: '#d4af37',
+                    textStyle: { color: '#f5f5dc' }
+                },
+                legend: {
+                    data: players,
+                    textStyle: { color: '#f5f5dc' }
+                },
+                xAxis: {
+                    type: 'category',
+                    data: ['Неделя 1', 'Неделя 2', 'Неделя 3', 'Неделя 4'],
+                    axisLine: { lineStyle: { color: '#d4af37' } },
+                    axisLabel: { color: '#f5f5dc' }
+                },
+                yAxis: {
+                    type: 'value',
+                    axisLine: { lineStyle: { color: '#d4af37' } },
+                    axisLabel: { color: '#f5f5dc' },
+                    splitLine: { lineStyle: { color: 'rgba(212, 175, 55, 0.2)' } }
+                },
+                series: players.map((player, index) => ({
+                    name: player,
+                    type: 'line',
+                    data: Array.from({length: 4}, () => Math.floor(Math.random() * 200) + 100),
+                    lineStyle: {
+                        color: ['#d4af37', '#dc143c', '#4169e1', '#32cd32'][index % 4]
+                    }
+                }))
+            };
+
+            charts.scoreChart.setOption(scoreOption);
+            charts.winsChart.setOption(winsOption);
+            charts.suitsChart.setOption(suitsOption);
+            charts.progressChart.setOption(progressOption);
+        }
+
+        // Заполнение фильтров
+        function populateFilters() {
+            const playerFilter = document.getElementById('playerFilter');
+            
+            // Очистка существующих опций (кроме "Все игроки")
+            while (playerFilter.children.length > 1) {
+                playerFilter.removeChild(playerFilter.lastChild);
+            }
+            
+            // Добавление игроков
+            Object.keys(statisticsData.playerStats).forEach(player => {
+                const option = document.createElement('option');
+                option.value = player;
+                option.textContent = player;
+                playerFilter.appendChild(option);
+            });
+        }
+
+        // Настройка обработчиков событий
+        function setupEventListeners() {
+            // Фильтры
+            document.getElementById('periodFilter').addEventListener('change', applyFilters);
+            document.getElementById('modeFilter').addEventListener('change', applyFilters);
+            document.getElementById('playerFilter').addEventListener('change', applyFilters);
+
+            // Навигация
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.addEventListener('click', function() {
+                    const page = this.dataset.page;
+                    
+                    if (page === 'game') {
+                        window.location.href = 'index.html';
+                    } else if (page === 'rules') {
+                        window.location.href = 'rules.html';
+                    } else if (page === 'export') {
+                        window.location.href = 'export.html';
+                    }
+                });
+            });
+
+            // Обработка изменения размера окна для графиков
+            window.addEventListener('resize', () => {
+                Object.values(charts).forEach(chart => chart.resize());
+            });
+        }
+
+        // Применение фильтров
+        function applyFilters() {
+            const period = document.getElementById('periodFilter').value;
+            const mode = document.getElementById('modeFilter').value;
+            const player = document.getElementById('playerFilter').value;
+            
+            // Здесь должна быть логика фильтрации данных
+            // Для примера просто обновим отображение
+            updateStatisticsDisplay();
+            updateLeaderboard();
+            updateCharts();
+        }
+
+        // Анимация элементов
+        function animateElements() {
+            const elements = document.querySelectorAll('.fade-in');
+            
+            anime({
+                targets: elements,
+                translateY: [30, 0],
+                opacity: [0, 1],
+                delay: anime.stagger(100),
+                duration: 600,
+                easing: 'easeOutQuart'
+            });
+        }
+
+        // Функция для начала новой игры
+        function newGame() {
+            localStorage.removeItem('gameSettings');
+            window.location.href = 'setup.html';
+        }
+
+        // Функции экспорта
+        function exportToJSON() {
+            const data = {
+                statistics: statisticsData,
+                exportDate: new Date().toISOString(),
+                version: '1.0'
+            };
+            
+            const dataStr = JSON.stringify(data, null, 2);
+            const dataBlob = new Blob([dataStr], {type: 'application/json'});
+            
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(dataBlob);
+            link.download = `thousand_statistics_${new Date().toISOString().split('T')[0]}.json`;
+            link.click();
+        }
+
+        function exportToCSV() {
+            const headers = ['Игрок', 'Игр', 'Побед', '% Побед', 'Лучший счет', 'Марьяжи', 'Средний счет'];
+            const rows = [headers.join(',')];
+            
+            Object.entries(statisticsData.playerStats).forEach(([name, stats]) => {
+                const winPercentage = Math.round((stats.wins / stats.games) * 100);
+                const averageScore = Math.round(stats.totalScore / stats.games);
+                
+                rows.push([
+                    name,
+                    stats.games,
+                    stats.wins,
+                    winPercentage,
+                    stats.bestScore,
+                    stats.marriages,
+                    averageScore
+                ].join(','));
+            });
+            
+            const csv = rows.join('\n');
+            const dataBlob = new Blob([csv], {type: 'text/csv;charset=utf-8;'});
+            
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(dataBlob);
+            link.download = `thousand_statistics_${new Date().toISOString().split('T')[0]}.csv`;
+            link.click();
+        }
+
+        function exportToPDF() {
+            alert('Функция экспорта в PDF будет доступна в следующей версии!');
+        }
+
+        function shareStatistics() {
+            if (navigator.share) {
+                navigator.share({
+                    title: 'Моя статистика в Тысячу',
+                    text: `Я сыграл ${statisticsData.totalGames} игр с лучшим счетом ${statisticsData.highestScore}!`,
+                    url: window.location.href
+                });
+            } else {
+                // Копирование ссылки в буфер обмена
+                navigator.clipboard.writeText(window.location.href).then(() => {
+                    alert('Ссылка скопирована в буфер обмена!');
+                });
+            }
+        }
+
+        function exportStatistics() {
+            exportToJSON();
+        }
+    </script>
+</body>
+</html>

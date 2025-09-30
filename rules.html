@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Правила игры - Тысяча</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #1a2e2e 0%, #2d1b2e 100%);
+            color: #f5f5dc;
+            min-height: 100vh;
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* Навигация */
+        .navbar {
+            background: rgba(45, 27, 46, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 1rem 2rem;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            border-bottom: 2px solid #d4af37;
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            font-weight: 700;
+            color: #d4af37;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            cursor: pointer;
+        }
+
+        .nav-menu {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+        }
+
+        .nav-item {
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: 1px solid transparent;
+        }
+
+        .nav-item:hover {
+            background: rgba(212, 175, 55, 0.2);
+            border-color: #d4af37;
+            transform: translateY(-2px);
+        }
+
+        .nav-item.active {
+            background: #d4af37;
+            color: #1a2e2e;
+            font-weight: 600;
+        }
+
+        /* Основной контент */
+        .main-content {
+            margin-top: 80px;
+            padding: 2rem;
+            max-width: 1200px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .page-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .page-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 3rem;
+            font-weight: 700;
+            color: #d4af37;
+            margin-bottom: 1rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .page-subtitle {
+            font-size: 1.2rem;
+            color: #f5f5dc;
+            opacity: 0.8;
+        }
+
+        /* Навигация по правилам */
+        .rules-nav {
+            background: linear-gradient(145deg, rgba(245, 245, 220, 0.1), rgba(245, 245, 220, 0.05));
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            border: 2px solid rgba(212, 175, 55, 0.3);
+            position: sticky;
+            top: 90px;
+            z-index: 100;
+        }
+
+        .rules-nav-list {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            justify-content: center;
+            list-style: none;
+        }
+
+        .rules-nav-item {
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            background: rgba(212, 175, 55, 0.1);
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .rules-nav-item:hover,
+        .rules-nav-item.active {
+            background: #d4af37;
+            color: #1a2e2e;
+            transform: translateY(-2px);
+        }
+
+        /* Секции правил */
+        .rules-section {
+            background: linear-gradient(145deg, rgba(245, 245, 220, 0.1), rgba(245, 245, 220, 0.05));
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            border: 2px solid rgba(212, 175, 55, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .rules-section:hover {
+            border-color: #d4af37;
+            box-shadow: 0 15px 35px rgba(212, 175, 55, 0.2);
+        }
+
+        .section-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            font-weight: 600;
+            color: #d4af37;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .section-icon {
+            font-size: 2.5rem;
+        }
+
+        .section-content {
+            font-size: 1.1rem;
+            line-height: 1.8;
+        }
+
+        /* Таблицы */
+        .rules-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1.5rem 0;
+            background: rgba(245, 245, 220, 0.05);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .rules-table th,
+        .rules-table td {
+            padding: 1rem;
+            text-align: center;
+            border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+        }
+
+        .rules-table th {
+            background: rgba(212, 175, 55, 0.2);
+            color: #d4af37;
+            font-weight: 600;
+            font-family: 'Playfair Display', serif;
+        }
+
+        .rules-table td {
+            color: #f5f5dc;
+        }
+
+        .rules-table tr:hover {
+            background: rgba(212, 175, 55, 0.1);
+        }
+
+        /* Карточные примеры */
+        .card-examples {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+
+        .card-example {
+            background: rgba(245, 245, 220, 0.1);
+            border-radius: 10px;
+            padding: 1rem;
+            text-align: center;
+            border: 2px solid rgba(212, 175, 55, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .card-example:hover {
+            transform: translateY(-3px);
+            border-color: #d4af37;
+        }
+
+        .card-display {
+            width: 60px;
+            height: 90px;
+            background: #f5f5dc;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin: 0 auto 0.5rem;
+            border: 2px solid #d4af37;
+        }
+
+        .card-display.red {
+            color: #dc143c;
+        }
+
+        .card-display.black {
+            color: #1c1c1c;
+        }
+
+        .card-value {
+            font-weight: 600;
+            color: #d4af37;
+            margin-bottom: 0.5rem;
+        }
+
+        /* Списки */
+        .rules-list {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .rules-list li {
+            position: relative;
+            padding-left: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        .rules-list li::before {
+            content: '♠';
+            position: absolute;
+            left: 0;
+            color: #d4af37;
+            font-weight: 700;
+            font-size: 1.2rem;
+        }
+
+        /* Подсветка важного */
+        .highlight {
+            background: linear-gradient(145deg, rgba(212, 175, 55, 0.2), rgba(212, 175, 55, 0.1));
+            padding: 1rem;
+            border-radius: 10px;
+            border-left: 4px solid #d4af37;
+            margin: 1.5rem 0;
+        }
+
+        .highlight-title {
+            font-weight: 600;
+            color: #d4af37;
+            margin-bottom: 0.5rem;
+        }
+
+        /* Режимы сложности */
+        .difficulty-modes {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .difficulty-card {
+            background: rgba(245, 245, 220, 0.05);
+            border-radius: 15px;
+            padding: 1.5rem;
+            border: 2px solid rgba(212, 175, 55, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .difficulty-card:hover {
+            border-color: #d4af37;
+            transform: translateY(-3px);
+        }
+
+        .difficulty-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #d4af37;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        .difficulty-features {
+            list-style: none;
+            padding: 0;
+        }
+
+        .difficulty-features li {
+            padding: 0.5rem 0;
+            border-bottom: 1px solid rgba(212, 175, 55, 0.1);
+        }
+
+        .difficulty-features li:last-child {
+            border-bottom: none;
+        }
+
+        .feature-enabled {
+            color: #32cd32;
+            font-weight: 600;
+        }
+
+        .feature-disabled {
+            color: #dc143c;
+            opacity: 0.7;
+        }
+
+        /* FAQ */
+        .faq-item {
+            background: rgba(245, 245, 220, 0.05);
+            border-radius: 10px;
+            margin-bottom: 1rem;
+            border: 1px solid rgba(212, 175, 55, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .faq-question {
+            padding: 1.5rem;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 600;
+            color: #d4af37;
+        }
+
+        .faq-question:hover {
+            background: rgba(212, 175, 55, 0.1);
+        }
+
+        .faq-toggle {
+            font-size: 1.5rem;
+            transition: transform 0.3s ease;
+        }
+
+        .faq-item.active .faq-toggle {
+            transform: rotate(180deg);
+        }
+
+        .faq-answer {
+            padding: 0 1.5rem 1.5rem;
+            display: none;
+            color: #f5f5dc;
+            line-height: 1.6;
+        }
+
+        .faq-item.active .faq-answer {
+            display: block;
+        }
+
+        /* Адаптивность */
+        @media (max-width: 768px) {
+            .nav-menu {
+                gap: 1rem;
+            }
+            
+            .nav-item {
+                padding: 0.3rem 0.7rem;
+                font-size: 0.9rem;
+            }
+            
+            .page-title {
+                font-size: 2rem;
+            }
+            
+            .rules-nav-list {
+                gap: 0.5rem;
+            }
+            
+            .rules-nav-item {
+                padding: 0.3rem 0.7rem;
+                font-size: 0.9rem;
+            }
+            
+            .section-title {
+                font-size: 1.5rem;
+            }
+            
+            .difficulty-modes {
+                grid-template-columns: 1fr;
+            }
+            
+            .rules-table {
+                font-size: 0.9rem;
+            }
+            
+            .rules-table th,
+            .rules-table td {
+                padding: 0.5rem;
+            }
+        }
+
+        /* Анимации */
+        .fade-in {
+            opacity: 0;
+            transform: translateY(30px);
+            animation: fadeInUp 0.6s ease forwards;
+        }
+
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .section-hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <!-- Навигация -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo" onclick="window.location.href='index.html'">♠ Тысяча ♦</div>
+            <ul class="nav-menu">
+                <li class="nav-item" data-page="game">Игра</li>
+                <li class="nav-item" data-page="statistics">Статистика</li>
+                <li class="nav-item active" data-page="rules">Правила</li>
+                <li class="nav-item" data-page="export">Экспорт</li>
+                <li class="nav-item" onclick="newGame()">Новая игра</li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Основной контент -->
+    <main class="main-content">
+        <div class="page-header fade-in">
+            <h1 class="page-title">Правила игры Тысяча</h1>
+            <p class="page-subtitle">Полное руководство по карточной игре "Тысяча"</p>
+        </div>
+
+        <!-- Навигация по правилам -->
+        <nav class="rules-nav fade-in">
+            <ul class="rules-nav-list">
+                <li class="rules-nav-item active" data-section="basics">Основы</li>
+                <li class="rules-nav-item" data-section="cards">Карты и очки</li>
+                <li class="rules-nav-item" data-section="gameplay">Игровой процесс</li>
+                <li class="rules-nav-item" data-section="marriages">Марьяжи</li>
+                <li class="rules-nav-item" data-section="special">Специальные правила</li>
+                <li class="rules-nav-item" data-section="difficulty">Режимы сложности</li>
+                <li class="rules-nav-item" data-section="faq">FAQ</li>
+            </ul>
+        </nav>
+
+        <!-- Основы игры -->
+        <section class="rules-section fade-in" id="basics">
+            <h2 class="section-title">
+                <span class="section-icon">🎯</span>
+                Основы игры
+            </h2>
+            <div class="section-content">
+                <p><strong>"Тысяча"</strong> - это популярная карточная игра, целью которой является набрать 1000 очков первым. Игра рассчитана на 2-4 игроков и использует урезанную колоду карт.</p>
+                
+                <div class="highlight">
+                    <div class="highlight-title">Цель игры</div>
+                    <p>Набрать 1000 очков быстрее соперников, используя стратегию, тактику и немного удачи!</p>
+                </div>
+
+                <ul class="rules-list">
+                    <li><strong>Количество игроков:</strong> от 2 до 4 человек</li>
+                    <li><strong>Колода:</strong> 24 карты (от 9 до туза каждой масти)</li>
+                    <li><strong>Очки в колоде:</strong> всего 120 очков</li>
+                    <li><strong>Победа:</strong> первый игрок, набравший 1000 очков</li>
+                    <li><strong>Раунды:</strong> игра состоит из нескольких раундов (сдач)</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Карты и очки -->
+        <section class="rules-section fade-in" id="cards">
+            <h2 class="section-title">
+                <span class="section-icon">🃏</span>
+                Карты и очки
+            </h2>
+            <div class="section-content">
+                <p>В игре используется урезанная колода из 24 карт - от 9 до туза каждой из четырех мастей. Каждая карта имеет свою ценность в очках.</p>
+
+                <table class="rules-table">
+                    <thead>
+                        <tr>
+                            <th>Карта</th>
+                            <th>Обозначение</th>
+                            <th>Очки</th>
+                            <th>Пример</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Туз</td>
+                            <td>A</td>
+                            <td><strong>11</strong></td>
+                            <td><span style="color: #dc143c;">A♥</span> = 11 очков</td>
+                        </tr>
+                        <tr>
+                            <td>Десятка</td>
+                            <td>10</td>
+                            <td><strong>10</strong></td>
+                            <td><span style="color: #1c1c1c;">10♠</span> = 10 очков</td>
+                        </tr>
+                        <tr>
+                            <td>Король</td>
+                            <td>K</td>
+                            <td><strong>4</strong></td>
+                            <td><span style="color: #dc143c;">K♦</span> = 4 очка</td>
+                        </tr>
+                        <tr>
+                            <td>Дама</td>
+                            <td>Q</td>
+                            <td><strong>3</strong></td>
+                            <td><span style="color: #1c1c1c;">Q♣</span> = 3 очка</td>
+                        </tr>
+                        <tr>
+                            <td>Валет</td>
+                            <td>J</td>
+                            <td><strong>2</strong></td>
+                            <td><span style="color: #dc143c;">J♥</span> = 2 очка</td>
+                        </tr>
+                        <tr>
+                            <td>Девятка</td>
+                            <td>9</td>
+                            <td><strong>0</strong></td>
+                            <td><span style="color: #1c1c1c;">9♠</span> = 0 очков</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="highlight">
+                    <div class="highlight-title">Важно!</div>
+                    <p><strong>9 козыря</strong> старше любой другой карты, даже туза другой масти. Это важное правило определяет победителя взятки.</p>
+                </div>
+
+                <div class="card-examples">
+                    <div class="card-example">
+                        <div class="card-display red">A♥</div>
+                        <div class="card-value">11 очков</div>
+                        <div>Туз червей</div>
+                    </div>
+                    <div class="card-example">
+                        <div class="card-display black">10♠</div>
+                        <div class="card-value">10 очков</div>
+                        <div>Десятка пик</div>
+                    </div>
+                    <div class="card-example">
+                        <div class="card-display red">K♦</div>
+                        <div class="card-value">4 очка</div>
+                        <div>Король бубен</div>
+                    </div>
+                    <div class="card-example">
+                        <div class="card-display black">9♣</div>
+                        <div class="card-value">0 очков</div>
+                        <div>Девятка треф</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Игровой процесс -->
+        <section class="rules-section fade-in" id="gameplay">
+            <h2 class="section-title">
+                <span class="section-icon">🎮</span>
+                Игровой процесс
+            </h2>
+            <div class="section-content">
+                <p>Игра состоит из раундов (сдач), в каждом из которых игроки стараются набрать как можно больше очков.</p>
+
+                <h3 style="color: #d4af37; margin: 1.5rem 0 1rem;">Ход игры:</h3>
+                <ol class="rules-list">
+                    <li><strong>Раздача:</strong> каждому игроку раздается по 8 карт</li>
+                    <li><strong>Торговля:</strong> игроки торгуются за право назначить козырь</li>
+                    <li><strong>Назначение козыря:</strong> победитель торгов выбирает козырную масть</li>
+                    <li><strong>Игра:</strong> игроки ходят по очереди, стараясь взять взятки</li>
+                    <li><strong>Подсчет очков:</strong> после раунда подсчитываются очки</li>
+                </ol>
+
+                <h3 style="color: #d4af37; margin: 1.5rem 0 1rem;">Взятки:</h3>
+                <p>Каждый ход игроки кладут по одной карте. Побеждает тот, кто выложил:</p>
+                <ul class="rules-list">
+                    <li><strong>Козырную карту</strong> - самую старшую в раунде</li>
+                    <li><strong>Старшую карту масти</strong> первого хода, если козыря нет</li>
+                    <li><strong>9 козыря</strong> - самая старшая карта в игре!</li>
+                </ul>
+
+                <div class="highlight">
+                    <div class="highlight-title">Пример взятки</div>
+                    <p>Игроки выложили: 10♥, K♥, 9♦ (козырь). Побеждает 9♦, так как это козырь, несмотря на то что это девятка!</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Марьяжи -->
+        <section class="rules-section fade-in" id="marriages">
+            <h2 class="section-title">
+                <span class="section-icon">💍</span>
+                Марьяжи
+            </h2>
+            <div class="section-content">
+                <p><strong>Марьяж</strong> - это особая комбинация из короля (K) и дамы (Q) одной масти. За марьяж игрок получает дополнительные очки и право назначить козырь.</p>
+
+                <table class="rules-table">
+                    <thead>
+                        <tr>
+                            <th>Масть</th>
+                            <th>Марьяж</th>
+                            <th>Очки</th>
+                            <th>Пример</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>♥ Червы</td>
+                            <td>K♥ + Q♥</td>
+                            <td><strong>100</strong></td>
+                            <td>Самый ценный марьяж</td>
+                        </tr>
+                        <tr>
+                            <td>♦ Бубны</td>
+                            <td>K♦ + Q♦</td>
+                            <td><strong>80</strong></td>
+                            <td>Второй по ценности</td>
+                        </tr>
+                        <tr>
+                            <td>♣ Трефы</td>
+                            <td>K♣ + Q♣</td>
+                            <td><strong>60</strong></td>
+                            <td>Третий по ценности</td>
+                        </tr>
+                        <tr>
+                            <td>♠ Пики</td>
+                            <td>K♠ + Q♠</td>
+                            <td><strong>40</strong></td>
+                            <td>Самый простой марьяж</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="highlight">
+                    <div class="highlight-title">Тузовый марьяж</div>
+                    <p>Комбинация из туза, короля и дамы одной масти дает <strong>200 очков</strong>! Это самая ценная комбинация в игре.</p>
+                </div>
+
+                <h3 style="color: #d4af37; margin: 1.5rem 0 1rem;">Как объявить марьяж:</h3>
+                <ul class="rules-list">
+                    <li>Игрок должен иметь в руке K и Q одной масти</li>
+                    <li>Марьяж объявляется перед началом игры раунда</li>
+                    <li>За марьяж игрок получает очки и право назначить козырь</li>
+                    <li>Очки за марьяж добавляются к очкам за взятки</li>
+                </ul>
+
+                <div class="card-examples">
+                    <div class="card-example">
+                        <div class="card-display red">K♥</div>
+                        <div class="card-display red">Q♥</div>
+                        <div class="card-value">100 очков</div>
+                        <div>Марьяж в червы</div>
+                    </div>
+                    <div class="card-example">
+                        <div class="card-display black">K♠</div>
+                        <div class="card-display black">Q♠</div>
+                        <div class="card-value">40 очков</div>
+                        <div>Марьяж в пики</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Специальные правила -->
+        <section class="rules-section fade-in" id="special">
+            <h2 class="section-title">
+                <span class="section-icon">⚡</span>
+                Специальные правила
+            </h2>
+            <div class="section-content">
+                <h3 style="color: #d4af37; margin: 1.5rem 0 1rem;">Бочка</h3>
+                <p>Когда игрок набирает 880 очков, он попадает в "бочку". У него есть 3 попытки набрать оставшиеся 120 очков:</p>
+                <ul class="rules-list">
+                    <li>3 попытки по 120 очков каждая</li>
+                    <li>Если не набирает 120 - штраф <strong>-120 очков</strong></li>
+                    <li>Остальные игроки получают по <strong>+60 очков</strong></li>
+                    <li>Игрок возвращается на 880 очков</li>
+                </ul>
+
+                <h3 style="color: #d4af37; margin: 1.5rem 0 1rem;">Самосвал</h3>
+                <p>Опциональное правило: при определенных условиях игрок может потерять все очки за раунд.</p>
+
+                <h3 style="color: #d4af37; margin: 1.5rem 0 1rem;">Ошибки и штрафы</h3>
+                <p>В сложном режиме за ошибки начисляются штрафы:</p>
+                <ul class="rules-list">
+                    <li><strong>Ошибка:</strong> -120 очков</li>
+                    <li><strong>Сдача:</strong> -120 очков для сдавшегося, +60 другим</li>
+                    <li><strong>Недобор:</strong> игрок теряет свою ставку</li>
+                </ul>
+
+                <div class="highlight">
+                    <div class="highlight-title">Округление очков</div>
+                    <p>Все очки округляются до ближайшего числа, кратного 5. Например: 23 очка = 25, 22 очка = 20.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Режимы сложности -->
+        <section class="rules-section fade-in" id="difficulty">
+            <h2 class="section-title">
+                <span class="section-icon">🎚️</span>
+                Режимы сложности
+            </h2>
+            <div class="section-content">
+                <p>Игра "Тысяча" предлагает три режима сложности, каждый из которых добавляет новые правила и усложняет игру.</p>
+
+                <div class="difficulty-modes">
+                    <div class="difficulty-card">
+                        <h3 class="difficulty-title">🟢 Простой</h3>
+                        <ul class="difficulty-features">
+                            <li class="feature-enabled">✓ Взятки и очки</li>
+                            <li class="feature-disabled">✗ Без марьяжей</li>
+                            <li class="feature-disabled">✗ Без штрафов</li>
+                            <li class="feature-disabled">✗ Без бочки</li>
+                            <li class="feature-disabled">✗ Без самосвала</li>
+                        </ul>
+                        <p style="margin-top: 1rem; font-size: 0.9rem; opacity: 0.8;">
+                            Идеально для начинающих. Основные правила без сложностей.
+                        </p>
+                    </div>
+
+                    <div class="difficulty-card">
+                        <h3 class="difficulty-title">🟡 Средний</h3>
+                        <ul class="difficulty-features">
+                            <li class="feature-enabled">✓ Взятки и очки</li>
+                            <li class="feature-enabled">✓ Марьяжи</li>
+                            <li class="feature-disabled">✗ Без штрафов</li>
+                            <li class="feature-disabled">✗ Без бочки</li>
+                            <li class="feature-disabled">✗ Без самосвала</li>
+                        </ul>
+                        <p style="margin-top: 1rem; font-size: 0.9rem; opacity: 0.8;">
+                            Классическая игра с марьяжами. Подходит для большинства игроков.
+                        </p>
+                    </div>
+
+                    <div class="difficulty-card">
+                        <h3 class="difficulty-title">🔴 Сложный</h3>
+                        <ul class="difficulty-features">
+                            <li class="feature-enabled">✓ Взятки и очки</li>
+                            <li class="feature-enabled">✓ Марьяжи</li>
+                            <li class="feature-enabled">✓ Штрафы за ошибки</li>
+                            <li class="feature-enabled">✓ Бочка</li>
+                            <li class="feature-enabled">✓ Самосвал</li>
+                        </ul>
+                        <p style="margin-top: 1rem; font-size: 0.9rem; opacity: 0.8;">
+                            Полные правила для опытных игроков. Максимальный вызов!
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- FAQ -->
+        <section class="rules-section fade-in" id="faq">
+            <h2 class="section-title">
+                <span class="section-icon">❓</span>
+                Часто задаваемые вопросы
+            </h2>
+            <div class="section-content">
+                <div class="faq-item">
+                    <div class="faq-question" onclick="toggleFAQ(this)">
+                        <span>Что делать, если я набрал 880 очков?</span>
+                        <span class="faq-toggle">▼</span>
+                    </div>
+                    <div class="faq-answer">
+                        <p>Вы попадаете в "бочку"! У вас есть 3 попытки набрать оставшиеся 120 очков. Если не получится - штраф -120 очков, а соперники получат по +60 очков.</p>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question" onclick="toggleFAQ(this)">
+                        <span>Можно ли сыграть марьяж в любой момент?</span>
+                        <span class="faq-toggle">▼</span>
+                    </div>
+                    <div class="faq-answer">
+                        <p>Марьяж объявляется только перед началом раунда, когда у вас в руке есть K и Q одной масти. После начала игры раунда марьяж объявить нельзя.</p>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question" onclick="toggleFAQ(this)">
+                        <span>Что важнее - старшинство масти или козырь?</span>
+                        <span class="faq-toggle">▼</span>
+                    </div>
+                    <div class="faq-answer">
+                        <p>Козырь всегда старше любой карты другой масти. Даже 9 козыря побеждает туза другой масти. Внутри одной масти действует обычное старшинство: A > K > Q > J > 10 > 9.</p>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question" onclick="toggleFAQ(this)">
+                        <span>Сколько карт раздается каждому игроку?</span>
+                        <span class="faq-toggle">▼</span>
+                    </div>
+                    <div class="faq-answer">
+                        <p>В начале каждого раунда каждому игроку раздается по 8 карт. В колоде 24 карты, поэтому максимум может играть 3 игрока (3 × 8 = 24 карты).</p>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question" onclick="toggleFAQ(this)">
+                        <span>Что такое тузовый марьяж?</span>
+                        <span class="faq-toggle">▼</span>
+                    </div>
+                    <div class="faq-answer">
+                        <p>Тузовый марьяж - это комбинация из туза, короля и дамы одной масти. Дает 200 очков! Это самая ценная комбинация в игре.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        // Инициализация страницы
+        document.addEventListener('DOMContentLoaded', function() {
+            setupNavigation();
+            animateElements();
+        });
+
+        // Настройка навигации
+        function setupNavigation() {
+            // Навигация по страницам
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.addEventListener('click', function() {
+                    const page = this.dataset.page;
+                    
+                    if (page === 'game') {
+                        window.location.href = 'index.html';
+                    } else if (page === 'statistics') {
+                        window.location.href = 'statistics.html';
+                    } else if (page === 'export') {
+                        window.location.href = 'export.html';
+                    }
+                });
+            });
+
+            // Навигация по правилам
+            document.querySelectorAll('.rules-nav-item').forEach(item => {
+                item.addEventListener('click', function() {
+                    const section = this.dataset.section;
+                    
+                    // Удаление активного класса у всех элементов
+                    document.querySelectorAll('.rules-nav-item').forEach(nav => nav.classList.remove('active'));
+                    document.querySelectorAll('.rules-section').forEach(sec => sec.classList.add('section-hidden'));
+                    
+                    // Добавление активного класса выбранному элементу
+                    this.classList.add('active');
+                    document.getElementById(section).classList.remove('section-hidden');
+                    
+                    // Анимация перехода
+                    anime({
+                        targets: `#${section}`,
+                        opacity: [0, 1],
+                        translateY: [30, 0],
+                        duration: 500,
+                        easing: 'easeOutQuart'
+                    });
+                });
+            });
+        }
+
+        // Переключение FAQ
+        function toggleFAQ(element) {
+            const faqItem = element.parentElement;
+            const isActive = faqItem.classList.contains('active');
+            
+            // Закрытие всех FAQ
+            document.querySelectorAll('.faq-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            // Открытие выбранного FAQ, если он был закрыт
+            if (!isActive) {
+                faqItem.classList.add('active');
+                
+                // Анимация открытия
+                const answer = faqItem.querySelector('.faq-answer');
+                anime({
+                    targets: answer,
+                    height: [0, 'auto'],
+                    opacity: [0, 1],
+                    duration: 300,
+                    easing: 'easeOutQuart'
+                });
+            }
+        }
+
+        // Анимация элементов
+        function animateElements() {
+            const elements = document.querySelectorAll('.fade-in');
+            
+            anime({
+                targets: elements,
+                translateY: [30, 0],
+                opacity: [0, 1],
+                delay: anime.stagger(100),
+                duration: 600,
+                easing: 'easeOutQuart'
+            });
+
+            // Анимация карточных примеров при наведении
+            document.querySelectorAll('.card-example').forEach(example => {
+                example.addEventListener('mouseenter', function() {
+                    anime({
+                        targets: this.querySelectorAll('.card-display'),
+                        scale: [1, 1.1],
+                        rotateY: [0, 180, 360],
+                        duration: 600,
+                        easing: 'easeInOutQuad'
+                    });
+                });
+            });
+
+            // Анимация таблиц
+            document.querySelectorAll('.rules-table').forEach(table => {
+                const rows = table.querySelectorAll('tr');
+                
+                anime({
+                    targets: rows,
+                    translateX: [-50, 0],
+                    opacity: [0, 1],
+                    delay: anime.stagger(50),
+                    duration: 400,
+                    easing: 'easeOutQuart'
+                });
+            });
+        }
+
+        // Функция для начала новой игры
+        function newGame() {
+            localStorage.removeItem('gameSettings');
+            window.location.href = 'setup.html';
+        }
+
+        // Плавная прокрутка к секциям
+        function scrollToSection(sectionId) {
+            const section = document.getElementById(sectionId);
+            const offsetTop = section.offsetTop - 120; // Учет навигации
+            
+            anime({
+                targets: document.documentElement,
+                scrollTop: offsetTop,
+                duration: 800,
+                easing: 'easeInOutQuart'
+            });
+        }
+
+        // Обработка якорных ссылок
+        window.addEventListener('hashchange', function() {
+            const sectionId = window.location.hash.substring(1);
+            if (sectionId) {
+                const navItem = document.querySelector(`[data-section="${sectionId}"]`);
+                if (navItem) {
+                    navItem.click();
+                    scrollToSection(sectionId);
+                }
+            }
+        });
+
+        // Проверка якоря при загрузке
+        if (window.location.hash) {
+            const sectionId = window.location.hash.substring(1);
+            const navItem = document.querySelector(`[data-section="${sectionId}"]`);
+            if (navItem) {
+                setTimeout(() => {
+                    navItem.click();
+                    scrollToSection(sectionId);
+                }, 500);
+            }
+        }
+    </script>
+</body>
+</html>

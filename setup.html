@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Настройка игры - Тысяча</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #1a2e2e 0%, #2d1b2e 100%);
+            color: #f5f5dc;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Навигация */
+        .navbar {
+            background: rgba(45, 27, 46, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 1rem 2rem;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            border-bottom: 2px solid #d4af37;
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            font-weight: 700;
+            color: #d4af37;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        /* Основной контент */
+        .main-content {
+            margin-top: 80px;
+            padding: 2rem;
+            max-width: 1400px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .page-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .page-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 3rem;
+            font-weight: 700;
+            color: #d4af37;
+            margin-bottom: 1rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .page-subtitle {
+            font-size: 1.2rem;
+            color: #f5f5dc;
+            opacity: 0.8;
+        }
+
+        /* Контейнер настройки */
+        .setup-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem;
+            margin-bottom: 3rem;
+        }
+
+        /* Карточки настройки */
+        .setup-card {
+            background: linear-gradient(145deg, rgba(245, 245, 220, 0.1), rgba(245, 245, 220, 0.05));
+            border-radius: 20px;
+            padding: 2rem;
+            border: 2px solid rgba(212, 175, 55, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .setup-card:hover {
+            transform: translateY(-5px);
+            border-color: #d4af37;
+            box-shadow: 0 15px 35px rgba(212, 175, 55, 0.3);
+        }
+
+        .card-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: #d4af37;
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+
+        /* Управление игроками */
+        .players-section {
+            margin-bottom: 2rem;
+        }
+
+        .player-input-group {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            align-items: center;
+        }
+
+        .player-input {
+            flex: 1;
+            padding: 0.75rem;
+            border: 2px solid rgba(212, 175, 55, 0.3);
+            border-radius: 8px;
+            background: rgba(245, 245, 220, 0.1);
+            color: #f5f5dc;
+            font-family: 'Inter', sans-serif;
+            transition: all 0.3s ease;
+        }
+
+        .player-input:focus {
+            outline: none;
+            border-color: #d4af37;
+            background: rgba(245, 245, 220, 0.15);
+        }
+
+        .color-picker {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .color-option {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 3px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .color-option.selected {
+            border-color: #d4af37;
+            transform: scale(1.1);
+        }
+
+        .add-player-btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(145deg, #d4af37, #b8941f);
+            color: #1a2e2e;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .add-player-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(212, 175, 55, 0.4);
+        }
+
+        .remove-player-btn {
+            padding: 0.75rem;
+            border: none;
+            border-radius: 8px;
+            background: rgba(220, 20, 60, 0.8);
+            color: #f5f5dc;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .remove-player-btn:hover {
+            background: rgba(220, 20, 60, 1);
+            transform: translateY(-2px);
+        }
+
+        .players-list {
+            margin-top: 1rem;
+        }
+
+        .player-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            background: rgba(245, 245, 220, 0.05);
+            border-radius: 10px;
+            margin-bottom: 0.5rem;
+            border: 1px solid rgba(212, 175, 55, 0.2);
+        }
+
+        .player-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .player-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            border: 2px solid #d4af37;
+        }
+
+        /* Настройки игры */
+        .settings-section {
+            margin-bottom: 2rem;
+        }
+
+        .setting-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .setting-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #d4af37;
+        }
+
+        .setting-select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid rgba(212, 175, 55, 0.3);
+            border-radius: 8px;
+            background: rgba(245, 245, 220, 0.1);
+            color: #f5f5dc;
+            font-family: 'Inter', sans-serif;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .setting-select option {
+            background: #2d1b2e;
+            color: #f5f5dc;
+        }
+
+        .setting-select:focus {
+            outline: none;
+            border-color: #d4af37;
+        }
+
+        .custom-settings {
+            background: rgba(245, 245, 220, 0.05);
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-top: 1rem;
+            border: 1px solid rgba(212, 175, 55, 0.2);
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            accent-color: #d4af37;
+        }
+
+        /* Кнопки действий */
+        .actions-container {
+            text-align: center;
+            margin-top: 3rem;
+        }
+
+        .start-game-btn {
+            padding: 1rem 3rem;
+            border: none;
+            border-radius: 15px;
+            background: linear-gradient(145deg, #d4af37, #b8941f);
+            color: #1a2e2e;
+            font-size: 1.2rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Inter', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .start-game-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(212, 175, 55, 0.5);
+        }
+
+        .start-game-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* Адаптивность */
+        @media (max-width: 768px) {
+            .setup-container {
+                grid-template-columns: 1fr;
+                gap: 2rem;
+            }
+            
+            .page-title {
+                font-size: 2rem;
+            }
+            
+            .player-input-group {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .color-picker {
+                justify-content: center;
+            }
+        }
+
+        /* Анимации */
+        .fade-in {
+            opacity: 0;
+            transform: translateY(30px);
+            animation: fadeInUp 0.6s ease forwards;
+        }
+
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Навигация -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">♠ Тысяча ♦</div>
+        </div>
+    </nav>
+
+    <!-- Основной контент -->
+    <main class="main-content">
+        <div class="page-header fade-in">
+            <h1 class="page-title">Настройка игры</h1>
+            <p class="page-subtitle">Настройте игру перед началом</p>
+        </div>
+
+        <div class="setup-container">
+            <!-- Настройка игроков -->
+            <div class="setup-card fade-in">
+                <h2 class="card-title">👥 Игроки</h2>
+                
+                <div class="players-section">
+                    <div class="player-input-group">
+                        <input type="text" class="player-input" id="playerNameInput" placeholder="Введите имя игрока" maxlength="20">
+                        <div class="color-picker">
+                            <div class="color-option selected" data-color="#dc143c" style="background: #dc143c;"></div>
+                            <div class="color-option" data-color="#4169e1" style="background: #4169e1;"></div>
+                            <div class="color-option" data-color="#32cd32" style="background: #32cd32;"></div>
+                            <div class="color-option" data-color="#ff8c00" style="background: #ff8c00;"></div>
+                            <div class="color-option" data-color="#9370db" style="background: #9370db;"></div>
+                            <div class="color-option" data-color="#20b2aa" style="background: #20b2aa;"></div>
+                        </div>
+                        <button class="add-player-btn" onclick="addPlayer()">Добавить</button>
+                    </div>
+                    
+                    <div class="players-list" id="playersList">
+                        <!-- Список игроков будет добавлен динамически -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Настройки игры -->
+            <div class="setup-card fade-in">
+                <h2 class="card-title">⚙️ Настройки</h2>
+                
+                <div class="settings-section">
+                    <div class="setting-group">
+                        <label class="setting-label">Режим игры</label>
+                        <select class="setting-select" id="gameMode" onchange="toggleCustomSettings()">
+                            <option value="easy">Простой</option>
+                            <option value="medium" selected>Средний</option>
+                            <option value="hard">Сложный</option>
+                            <option value="custom">Кастомный</option>
+                        </select>
+                    </div>
+
+                    <div class="custom-settings" id="customSettings" style="display: none;">
+                        <h3 style="color: #d4af37; margin-bottom: 1rem;">Кастомные правила</h3>
+                        
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="marriages" checked>
+                            <label for="marriages">Марьяжи</label>
+                        </div>
+                        
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="penalties">
+                            <label for="penalties">Штрафы за ошибки</label>
+                        </div>
+                        
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="barrel">
+                            <label for="barrel">Бочка</label>
+                        </div>
+                        
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="selfdump">
+                            <label for="selfdump">Самосвал</label>
+                        </div>
+                        
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="aceMarriage">
+                            <label for="aceMarriage">Тузовый марьяж</label>
+                        </div>
+                    </div>
+
+                    <div class="setting-group">
+                        <label class="setting-label">Цель игры (очков)</label>
+                        <select class="setting-select" id="targetScore">
+                            <option value="1000" selected>1000</option>
+                            <option value="800">800</option>
+                            <option value="1200">1200</option>
+                        </select>
+                    </div>
+
+                    <div class="setting-group">
+                        <label class="setting-label">Максимум игроков</label>
+                        <select class="setting-select" id="maxPlayers">
+                            <option value="3" selected>3</option>
+                            <option value="4">4</option>
+                            <option value="5">5</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="actions-container fade-in">
+            <button class="start-game-btn" id="startGameBtn" onclick="startGame()" disabled>
+                Начать игру
+            </button>
+        </div>
+    </main>
+
+    <script>
+        // Глобальные переменные
+        let players = [];
+        let selectedColor = '#dc143c';
+
+        // Инициализация
+        document.addEventListener('DOMContentLoaded', function() {
+            setupEventListeners();
+            updateStartButton();
+        });
+
+        // Настройка обработчиков событий
+        function setupEventListeners() {
+            // Выбор цвета
+            document.querySelectorAll('.color-option').forEach(option => {
+                option.addEventListener('click', function() {
+                    document.querySelectorAll('.color-option').forEach(opt => opt.classList.remove('selected'));
+                    this.classList.add('selected');
+                    selectedColor = this.dataset.color;
+                });
+            });
+
+            // Enter в поле имени
+            document.getElementById('playerNameInput').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    addPlayer();
+                }
+            });
+        }
+
+        // Добавление игрока
+        function addPlayer() {
+            const nameInput = document.getElementById('playerNameInput');
+            const name = nameInput.value.trim();
+            const maxPlayers = parseInt(document.getElementById('maxPlayers').value);
+
+            if (!name) {
+                alert('Введите имя игрока!');
+                return;
+            }
+
+            if (players.length >= maxPlayers) {
+                alert(`Максимальное количество игроков: ${maxPlayers}!`);
+                return;
+            }
+
+            if (players.some(player => player.name.toLowerCase() === name.toLowerCase())) {
+                alert('Игрок с таким именем уже существует!');
+                return;
+            }
+
+            const player = {
+                id: Date.now().toString(),
+                name: name,
+                color: selectedColor
+            };
+
+            players.push(player);
+            renderPlayers();
+            nameInput.value = '';
+            updateStartButton();
+
+            // Анимация добавления
+            const newPlayerElement = document.querySelector(`[data-player-id="${player.id}"]`);
+            if (newPlayerElement) {
+                anime({
+                    targets: newPlayerElement,
+                    translateX: [-50, 0],
+                    opacity: [0, 1],
+                    duration: 500,
+                    easing: 'easeOutQuart'
+                });
+            }
+        }
+
+        // Удаление игрока
+        function removePlayer(playerId) {
+            const playerElement = document.querySelector(`[data-player-id="${playerId}"]`);
+            
+            anime({
+                targets: playerElement,
+                translateX: [0, 50],
+                opacity: [1, 0],
+                duration: 300,
+                easing: 'easeInQuart',
+                complete: function() {
+                    players = players.filter(player => player.id !== playerId);
+                    renderPlayers();
+                    updateStartButton();
+                }
+            });
+        }
+
+        // Отображение списка игроков
+        function renderPlayers() {
+            const playersList = document.getElementById('playersList');
+            playersList.innerHTML = '';
+
+            if (players.length === 0) {
+                playersList.innerHTML = '<div style="text-align: center; opacity: 0.6; padding: 2rem;">Нет добавленных игроков</div>';
+                return;
+            }
+
+            players.forEach(player => {
+                const playerElement = document.createElement('div');
+                playerElement.className = 'player-item';
+                playerElement.setAttribute('data-player-id', player.id);
+                
+                playerElement.innerHTML = `
+                    <div class="player-info">
+                        <div class="player-color" style="background: ${player.color}"></div>
+                        <span style="font-weight: 600;">${player.name}</span>
+                    </div>
+                    <button class="remove-player-btn" onclick="removePlayer('${player.id}')">✕</button>
+                `;
+                
+                playersList.appendChild(playerElement);
+            });
+        }
+
+        // Переключение кастомных настроек
+        function toggleCustomSettings() {
+            const gameMode = document.getElementById('gameMode').value;
+            const customSettings = document.getElementById('customSettings');
+            
+            if (gameMode === 'custom') {
+                customSettings.style.display = 'block';
+                anime({
+                    targets: customSettings,
+                    opacity: [0, 1],
+                    translateY: [-20, 0],
+                    duration: 300,
+                    easing: 'easeOutQuart'
+                });
+            } else {
+                customSettings.style.display = 'none';
+                // Установка настроек в зависимости от режима
+                setPresetSettings(gameMode);
+            }
+        }
+
+        // Установка предустановленных настроек
+        function setPresetSettings(mode) {
+            const settings = {
+                easy: { marriages: false, penalties: false, barrel: false, selfdump: false, aceMarriage: false },
+                medium: { marriages: true, penalties: false, barrel: false, selfdump: false, aceMarriage: false },
+                hard: { marriages: true, penalties: true, barrel: true, selfdump: true, aceMarriage: true }
+            };
+
+            const preset = settings[mode];
+            Object.keys(preset).forEach(setting => {
+                const checkbox = document.getElementById(setting);
+                if (checkbox) {
+                    checkbox.checked = preset[setting];
+                }
+            });
+        }
+
+        // Обновление кнопки начала игры
+        function updateStartButton() {
+            const startBtn = document.getElementById('startGameBtn');
+            const minPlayers = 2;
+            
+            if (players.length >= minPlayers) {
+                startBtn.disabled = false;
+                startBtn.textContent = `Начать игру (${players.length} игроков)`;
+            } else {
+                startBtn.disabled = true;
+                startBtn.textContent = `Нужно минимум ${minPlayers} игрока`;
+            }
+        }
+
+        // Начало игры
+        function startGame() {
+            if (players.length < 2) {
+                alert('Нужно минимум 2 игрока!');
+                return;
+            }
+
+            // Сбор настроек
+            const gameSettings = {
+                players: players,
+                mode: document.getElementById('gameMode').value,
+                targetScore: parseInt(document.getElementById('targetScore').value),
+                maxPlayers: parseInt(document.getElementById('maxPlayers').value),
+                rules: {
+                    marriages: document.getElementById('marriages').checked,
+                    penalties: document.getElementById('penalties').checked,
+                    barrel: document.getElementById('barrel').checked,
+                    selfdump: document.getElementById('selfdump').checked,
+                    aceMarriage: document.getElementById('aceMarriage').checked
+                }
+            };
+
+            // Сохранение настроек
+            localStorage.setItem('gameSettings', JSON.stringify(gameSettings));
+
+            // Переход к игре
+            window.location.href = 'index.html';
+        }
+
+        // Инициализация предустановленных настроек
+        setPresetSettings('medium');
+    </script>
+</body>
+</html>

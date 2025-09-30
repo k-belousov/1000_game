@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Экспорт/Импорт - Тысяча</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #1a2e2e 0%, #2d1b2e 100%);
+            color: #f5f5dc;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Навигация */
+        .navbar {
+            background: rgba(45, 27, 46, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 1rem 2rem;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            border-bottom: 2px solid #d4af37;
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            font-weight: 700;
+            color: #d4af37;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            cursor: pointer;
+        }
+
+        .nav-menu {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+        }
+
+        .nav-item {
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: 1px solid transparent;
+        }
+
+        .nav-item:hover {
+            background: rgba(212, 175, 55, 0.2);
+            border-color: #d4af37;
+            transform: translateY(-2px);
+        }
+
+        .nav-item.active {
+            background: #d4af37;
+            color: #1a2e2e;
+            font-weight: 600;
+        }
+
+        /* Основной контент */
+        .main-content {
+            margin-top: 80px;
+            padding: 2rem;
+            max-width: 1400px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .page-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .page-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 3rem;
+            font-weight: 700;
+            color: #d4af37;
+            margin-bottom: 1rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .page-subtitle {
+            font-size: 1.2rem;
+            color: #f5f5dc;
+            opacity: 0.8;
+        }
+
+        /* Контейнер экспорта */
+        .export-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem;
+            margin-bottom: 3rem;
+        }
+
+        /* Карточки экспорта */
+        .export-card {
+            background: linear-gradient(145deg, rgba(245, 245, 220, 0.1), rgba(245, 245, 220, 0.05));
+            border-radius: 20px;
+            padding: 2rem;
+            border: 2px solid rgba(212, 175, 55, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .export-card:hover {
+            transform: translateY(-5px);
+            border-color: #d4af37;
+            box-shadow: 0 15px 35px rgba(212, 175, 55, 0.3);
+        }
+
+        .card-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: #d4af37;
+            margin-bottom: 1.5rem;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+        }
+
+        .card-icon {
+            font-size: 2rem;
+        }
+
+        /* Формы */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #d4af37;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid rgba(212, 175, 55, 0.3);
+            border-radius: 8px;
+            background: rgba(245, 245, 220, 0.1);
+            color: #f5f5dc;
+            font-family: 'Inter', sans-serif;
+            transition: all 0.3s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #d4af37;
+            background: rgba(245, 245, 220, 0.15);
+        }
+
+        .form-input option {
+            background: #2d1b2e;
+            color: #f5f5dc;
+        }
+
+        .file-input-wrapper {
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+            width: 100%;
+        }
+
+        .file-input {
+            position: absolute;
+            left: -9999px;
+        }
+
+        .file-input-label {
+            display: block;
+            padding: 0.75rem;
+            border: 2px dashed rgba(212, 175, 55, 0.5);
+            border-radius: 8px;
+            background: rgba(245, 245, 220, 0.05);
+            color: #f5f5dc;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .file-input-label:hover {
+            border-color: #d4af37;
+            background: rgba(212, 175, 55, 0.1);
+        }
+
+        /* Кнопки */
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Inter', sans-serif;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+        }
+
+        .btn-primary {
+            background: linear-gradient(145deg, #d4af37, #b8941f);
+            color: #1a2e2e;
+        }
+
+        .btn-secondary {
+            background: rgba(245, 245, 220, 0.1);
+            color: #f5f5dc;
+            border: 2px solid #d4af37;
+        }
+
+        .btn-success {
+            background: linear-gradient(145deg, #32cd32, #228b22);
+            color: #f5f5dc;
+        }
+
+        .btn-danger {
+            background: linear-gradient(145deg, #dc143c, #b22222);
+            color: #f5f5dc;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* Список сохранений */
+        .saves-list {
+            max-height: 300px;
+            overflow-y: auto;
+            border: 1px solid rgba(212, 175, 55, 0.2);
+            border-radius: 10px;
+            background: rgba(245, 245, 220, 0.05);
+        }
+
+        .save-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            border-bottom: 1px solid rgba(212, 175, 55, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .save-item:last-child {
+            border-bottom: none;
+        }
+
+        .save-item:hover {
+            background: rgba(212, 175, 55, 0.1);
+        }
+
+        .save-info {
+            flex: 1;
+        }
+
+        .save-name {
+            font-weight: 600;
+            color: #d4af37;
+            margin-bottom: 0.25rem;
+        }
+
+        .save-date {
+            font-size: 0.9rem;
+            opacity: 0.7;
+        }
+
+        .save-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .save-actions .btn {
+            padding: 0.5rem 1rem;
+            font-size: 0.9rem;
+        }
+
+        /* Информация */
+        .info-section {
+            background: linear-gradient(145deg, rgba(245, 245, 220, 0.1), rgba(245, 245, 220, 0.05));
+            border-radius: 15px;
+            padding: 2rem;
+            border: 2px solid rgba(212, 175, 55, 0.3);
+            margin-top: 2rem;
+        }
+
+        .info-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #d4af37;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .info-item {
+            text-align: center;
+            padding: 1rem;
+            background: rgba(245, 245, 220, 0.05);
+            border-radius: 10px;
+            border: 1px solid rgba(212, 175, 55, 0.2);
+        }
+
+        .info-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #d4af37;
+            margin-bottom: 0.5rem;
+        }
+
+        .info-label {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        /* Уведомления */
+        .notification {
+            position: fixed;
+            top: 100px;
+            right: 2rem;
+            background: linear-gradient(145deg, #d4af37, #b8941f);
+            color: #1a2e2e;
+            padding: 1rem 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+            transform: translateX(400px);
+            transition: all 0.3s ease;
+            z-index: 1500;
+            font-weight: 600;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        /* Адаптивность */
+        @media (max-width: 768px) {
+            .export-container {
+                grid-template-columns: 1fr;
+                gap: 2rem;
+            }
+            
+            .page-title {
+                font-size: 2rem;
+            }
+            
+            .info-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        /* Анимации */
+        .fade-in {
+            opacity: 0;
+            transform: translateY(30px);
+            animation: fadeInUp 0.6s ease forwards;
+        }
+
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Навигация -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo" onclick="window.location.href='index.html'">♠ Тысяча ♦</div>
+            <ul class="nav-menu">
+                <li class="nav-item" data-page="game">Игра</li>
+                <li class="nav-item" data-page="statistics">Статистика</li>
+                <li class="nav-item" data-page="rules">Правила</li>
+                <li class="nav-item active" data-page="export">Экспорт</li>
+                <li class="nav-item" onclick="newGame()">Новая игра</li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Основной контент -->
+    <main class="main-content">
+        <div class="page-header fade-in">
+            <h1 class="page-title">Экспорт и импорт</h1>
+            <p class="page-subtitle">Сохраняйте и загружайте данные игры</p>
+        </div>
+
+        <div class="export-container">
+            <!-- Экспорт -->
+            <div class="export-card fade-in">
+                <h2 class="card-title">
+                    <span class="card-icon">📤</span>
+                    Экспорт данных
+                </h2>
+                
+                <div class="form-group">
+                    <label class="form-label">Выберите данные для экспорта</label>
+                    <select class="form-input" id="exportType">
+                        <option value="current">Текущая игра</option>
+                        <option value="all">Все сохраненные игры</option>
+                        <option value="statistics">Статистика</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Формат экспорта</label>
+                    <select class="form-input" id="exportFormat">
+                        <option value="json">JSON</option>
+                        <option value="csv">CSV</option>
+                        <option value="txt">TXT</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Имя файла</label>
+                    <input type="text" class="form-input" id="exportFilename" placeholder="thousand_game" value="thousand_game">
+                </div>
+
+                <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+                    <button class="btn btn-primary" onclick="exportData()">Экспортировать</button>
+                    <button class="btn btn-secondary" onclick="resetData()">Сбросить данные</button>
+                </div>
+            </div>
+
+            <!-- Импорт -->
+            <div class="export-card fade-in">
+                <h2 class="card-title">
+                    <span class="card-icon">📥</span>
+                    Импорт данных
+                </h2>
+                
+                <div class="form-group">
+                    <label class="form-label">Выберите файл для импорта</label>
+                    <div class="file-input-wrapper">
+                        <input type="file" class="file-input" id="importFile" accept=".json,.csv,.txt" onchange="handleFileSelect(event)">
+                        <label class="file-input-label" for="importFile">
+                            <span id="fileLabel">Нажмите для выбора файла</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Тип импорта</label>
+                    <select class="form-input" id="importType">
+                        <option value="game">Игра</option>
+                        <option value="settings">Настройки</option>
+                        <option value="statistics">Статистика</option>
+                    </select>
+                </div>
+
+                <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+                    <button class="btn btn-success" onclick="importData()" id="importBtn" disabled>Импортировать</button>
+                    <button class="btn btn-danger" onclick="clearImport()">Очистить</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Сохраненные игры -->
+        <div class="export-card fade-in">
+            <h2 class="card-title">
+                <span class="card-icon">💾</span>
+                Сохраненные игры
+            </h2>
+            
+            <div class="saves-list" id="savesList">
+                <!-- Список сохранений будет добавлен динамически -->
+            </div>
+        </div>
+
+        <!-- Информация -->
+        <div class="info-section fade-in">
+            <h2 class="info-title">📊 Информация о данных</h2>
+            <div class="info-grid" id="infoGrid">
+                <!-- Информация будет добавлена динамически -->
+            </div>
+        </div>
+    </main>
+
+    <!-- Уведомления -->
+    <div class="notification" id="notification"></div>
+
+    <script>
+        // Глобальные переменные
+        let selectedFile = null;
+        let gameData = {};
+
+        // Инициализация страницы
+        document.addEventListener('DOMContentLoaded', function() {
+            loadSavedGames();
+            updateInfo();
+            setupEventListeners();
+            animateElements();
+        });
+
+        // Настройка обработчиков событий
+        function setupEventListeners() {
+            // Навигация
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.addEventListener('click', function() {
+                    const page = this.dataset.page;
+                    
+                    if (page === 'game') {
+                        window.location.href = 'index.html';
+                    } else if (page === 'statistics') {
+                        window.location.href = 'statistics.html';
+                    } else if (page === 'rules') {
+                        window.location.href = 'rules.html';
+                    }
+                });
+            });
+        }
+
+        // Загрузка сохраненных игр
+        function loadSavedGames() {
+            const savedGames = JSON.parse(localStorage.getItem('thousandGames') || '[]');
+            const savesList = document.getElementById('savesList');
+            
+            if (savedGames.length === 0) {
+                savesList.innerHTML = '<div style="text-align: center; padding: 2rem; opacity: 0.6;">Нет сохраненных игр</div>';
+                return;
+            }
+
+            savesList.innerHTML = '';
+            
+            savedGames.forEach((game, index) => {
+                const saveItem = document.createElement('div');
+                saveItem.className = 'save-item';
+                
+                const date = new Date(game.date).toLocaleDateString('ru-RU');
+                const time = new Date(game.date).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+                const players = game.players ? game.players.join(', ') : 'Неизвестно';
+                
+                saveItem.innerHTML = `
+                    <div class="save-info">
+                        <div class="save-name">Игра ${index + 1}</div>
+                        <div class="save-date">${date} ${time} • ${players}</div>
+                    </div>
+                    <div class="save-actions">
+                        <button class="btn btn-primary" onclick="loadSave(${index})">Загрузить</button>
+                        <button class="btn btn-secondary" onclick="exportSave(${index})">Экспорт</button>
+                        <button class="btn btn-danger" onclick="deleteSave(${index})">Удалить</button>
+                    </div>
+                `;
+                
+                savesList.appendChild(saveItem);
+            });
+        }
+
+        // Обновление информации
+        function updateInfo() {
+            const savedGames = JSON.parse(localStorage.getItem('thousandGames') || '[]');
+            const gameSettings = JSON.parse(localStorage.getItem('gameSettings') || '{}');
+            
+            const infoGrid = document.getElementById('infoGrid');
+            
+            infoGrid.innerHTML = `
+                <div class="info-item">
+                    <div class="info-value">${savedGames.length}</div>
+                    <div class="info-label">Сохраненных игр</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-value">${gameSettings.players ? gameSettings.players.length : 0}</div>
+                    <div class="info-label">Текущих игроков</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-value">${Object.keys(localStorage).length}</div>
+                    <div class="info-label">Элементов данных</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-value">${(JSON.stringify(localStorage).length / 1024).toFixed(2)} КБ</div>
+                    <div class="info-label">Размер данных</div>
+                </div>
+            `;
+        }
+
+        // Экспорт данных
+        function exportData() {
+            const exportType = document.getElementById('exportType').value;
+            const exportFormat = document.getElementById('exportFormat').value;
+            const filename = document.getElementById('exportFilename').value || 'thousand_game';
+            
+            let data = {};
+            
+            switch (exportType) {
+                case 'current':
+                    data = {
+                        type: 'current_game',
+                        gameSettings: JSON.parse(localStorage.getItem('gameSettings') || '{}'),
+                        date: new Date().toISOString(),
+                        version: '1.0'
+                    };
+                    break;
+                case 'all':
+                    data = {
+                        type: 'all_games',
+                        games: JSON.parse(localStorage.getItem('thousandGames') || '[]'),
+                        settings: JSON.parse(localStorage.getItem('gameSettings') || '{}'),
+                        date: new Date().toISOString(),
+                        version: '1.0'
+                    };
+                    break;
+                case 'statistics':
+                    data = {
+                        type: 'statistics',
+                        games: JSON.parse(localStorage.getItem('thousandGames') || '[]'),
+                        date: new Date().toISOString(),
+                        version: '1.0'
+                    };
+                    break;
+            }
+            
+            let content = '';
+            let mimeType = '';
+            let extension = '';
+            
+            switch (exportFormat) {
+                case 'json':
+                    content = JSON.stringify(data, null, 2);
+                    mimeType = 'application/json';
+                    extension = 'json';
+                    break;
+                case 'csv':
+                    content = convertToCSV(data);
+                    mimeType = 'text/csv';
+                    extension = 'csv';
+                    break;
+                case 'txt':
+                    content = convertToTXT(data);
+                    mimeType = 'text/plain';
+                    extension = 'txt';
+                    break;
+            }
+            
+            downloadFile(content, `${filename}.${extension}`, mimeType);
+            showNotification('Данные экспортированы успешно!');
+        }
+
+        // Конвертация в CSV
+        function convertToCSV(data) {
+            if (data.type === 'statistics' && data.games) {
+                let csv = 'Дата,Игроки,Победитель,Раунды\n';
+                data.games.forEach(game => {
+                    const date = new Date(game.date).toLocaleDateString('ru-RU');
+                    const players = game.players ? game.players.join('; ') : '';
+                    const winner = game.winner || '';
+                    const rounds = game.rounds || '';
+                    csv += `${date},"${players}","${winner}",${rounds}\n`;
+                });
+                return csv;
+            }
+            return JSON.stringify(data, null, 2);
+        }
+
+        // Конвертация в TXT
+        function convertToTXT(data) {
+            let txt = `ИГРА "ТЫСЯЧА" - ЭКСПОРТ ДАННЫХ\n`;
+            txt += `=====================================\n\n`;
+            txt += `Дата экспорта: ${new Date().toLocaleString('ru-RU')}\n`;
+            txt += `Тип: ${data.type}\n\n`;
+            
+            if (data.games) {
+                txt += `СОХРАНЕННЫЕ ИГРЫ:\n`;
+                txt += `----------------\n`;
+                data.games.forEach((game, index) => {
+                    txt += `Игра ${index + 1}:\n`;
+                    txt += `  Дата: ${new Date(game.date).toLocaleString('ru-RU')}\n`;
+                    if (game.players) {
+                        txt += `  Игроки: ${game.players.join(', ')}\n`;
+                    }
+                    if (game.winner) {
+                        txt += `  Победитель: ${game.winner}\n`;
+                    }
+                    txt += `\n`;
+                });
+            }
+            
+            return txt;
+        }
+
+        // Скачивание файла
+        function downloadFile(content, filename, mimeType) {
+            const blob = new Blob([content], { type: mimeType });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = filename;
+            link.click();
+            URL.revokeObjectURL(url);
+        }
+
+        // Обработка выбора файла
+        function handleFileSelect(event) {
+            const file = event.target.files[0];
+            if (file) {
+                selectedFile = file;
+                document.getElementById('fileLabel').textContent = file.name;
+                document.getElementById('importBtn').disabled = false;
+            }
+        }
+
+        // Импорт данных
+        function importData() {
+            if (!selectedFile) {
+                alert('Выберите файл для импорта!');
+                return;
+            }
+            
+            const importType = document.getElementById('importType').value;
+            const reader = new FileReader();
+            
+            reader.onload = function(e) {
+                try {
+                    let data = null;
+                    
+                    if (selectedFile.name.endsWith('.json')) {
+                        data = JSON.parse(e.target.result);
+                    } else {
+                        data = { content: e.target.result, type: 'raw' };
+                    }
+                    
+                    processImport(data, importType);
+                    
+                } catch (error) {
+                    alert('Ошибка при чтении файла: ' + error.message);
+                }
+            };
+            
+            reader.readAsText(selectedFile);
+        }
+
+        // Обработка импорта
+        function processImport(data, importType) {
+            try {
+                switch (importType) {
+                    case 'game':
+                        if (data.gameSettings) {
+                            localStorage.setItem('gameSettings', JSON.stringify(data.gameSettings));
+                            showNotification('Настройки игры импортированы!');
+                        }
+                        if (data.games) {
+                            const existingGames = JSON.parse(localStorage.getItem('thousandGames') || '[]');
+                            const updatedGames = [...existingGames, ...data.games];
+                            localStorage.setItem('thousandGames', JSON.stringify(updatedGames));
+                            showNotification('Игры импортированы!');
+                        }
+                        break;
+                    case 'settings':
+                        if (data.gameSettings) {
+                            localStorage.setItem('gameSettings', JSON.stringify(data.gameSettings));
+                            showNotification('Настройки импортированы!');
+                        }
+                        break;
+                    case 'statistics':
+                        if (data.games) {
+                            localStorage.setItem('thousandGames', JSON.stringify(data.games));
+                            showNotification('Статистика импортирована!');
+                        }
+                        break;
+                }
+                
+                loadSavedGames();
+                updateInfo();
+                clearImport();
+                
+            } catch (error) {
+                alert('Ошибка при импорте: ' + error.message);
+            }
+        }
+
+        // Очистка импорта
+        function clearImport() {
+            selectedFile = null;
+            document.getElementById('importFile').value = '';
+            document.getElementById('fileLabel').textContent = 'Нажмите для выбора файла';
+            document.getElementById('importBtn').disabled = true;
+        }
+
+        // Загрузка сохранения
+        function loadSave(index) {
+            const savedGames = JSON.parse(localStorage.getItem('thousandGames') || '[]');
+            const game = savedGames[index];
+            
+            if (game && game.gameSettings) {
+                localStorage.setItem('gameSettings', JSON.stringify(game.gameSettings));
+                showNotification('Игра загружена!');
+                setTimeout(() => {
+                    window.location.href = 'index.html';
+                }, 1000);
+            } else {
+                alert('Не удалось загрузить сохранение!');
+            }
+        }
+
+        // Экспорт сохранения
+        function exportSave(index) {
+            const savedGames = JSON.parse(localStorage.getItem('thousandGames') || '[]');
+            const game = savedGames[index];
+            
+            if (game) {
+                const dataStr = JSON.stringify(game, null, 2);
+                const dataBlob = new Blob([dataStr], {type: 'application/json'});
+                
+                const link = document.createElement('a');
+                link.href = URL.createObjectURL(dataBlob);
+                link.download = `thousand_save_${new Date().toISOString().split('T')[0]}.json`;
+                link.click();
+                
+                showNotification('Сохранение экспортировано!');
+            }
+        }
+
+        // Удаление сохранения
+        function deleteSave(index) {
+            if (confirm('Удалить это сохранение?')) {
+                const savedGames = JSON.parse(localStorage.getItem('thousandGames') || '[]');
+                savedGames.splice(index, 1);
+                localStorage.setItem('thousandGames', JSON.stringify(savedGames));
+                
+                loadSavedGames();
+                updateInfo();
+                showNotification('Сохранение удалено!');
+            }
+        }
+
+        // Сброс данных
+        function resetData() {
+            if (confirm('Очистить все данные? Это действие нельзя отменить!')) {
+                localStorage.clear();
+                loadSavedGames();
+                updateInfo();
+                showNotification('Все данные удалены!');
+            }
+        }
+
+        // Показ уведомления
+        function showNotification(message) {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        // Анимация элементов
+        function animateElements() {
+            const elements = document.querySelectorAll('.fade-in');
+            
+            anime({
+                targets: elements,
+                translateY: [30, 0],
+                opacity: [0, 1],
+                delay: anime.stagger(100),
+                duration: 600,
+                easing: 'easeOutQuart'
+            });
+        }
+        // Функция для начала новой игры
+        function newGame() {
+            localStorage.removeItem('gameSettings');
+            window.location.href = 'setup.html';
+        }
+    </script>
+</body>
+</html>
